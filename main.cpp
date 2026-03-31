@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 using namespace std;
 
 int main() {
@@ -11,22 +12,33 @@ int main() {
     // Total seconds in a day
     long long total_seconds = a * b * c;
 
-    // Find next time when hour = minute = second
-    for (long long s = 1; s <= total_seconds; s++) {
-        long long time_seconds = (current_seconds + s) % total_seconds;
+    long long min_seconds = total_seconds;
 
-        // Calculate hour, minute, second values
-        long long sec = time_seconds % a;
-        long long min = (time_seconds / a) % b;
-        long long hour = (time_seconds / (a * b)) % c;
+    // For h = m = s = k, we need to find T such that:
+    // T % a = k
+    // (T / a) % b = k
+    // (T / (a*b)) % c = k
 
-        // Check if they are all equal
-        if (sec == min && min == hour) {
-            cout << s << endl;
-            return 0;
+    // This means: T = k + k*a + k*a*b = k * (1 + a + a*b)
+
+    // Iterate through possible values of k
+    long long max_k = min({a, b, c});
+
+    for (long long k = 0; k < max_k; k++) {
+        long long T = k * (1 + a + a * b);
+
+        // We need T > current_seconds (or T in the next day)
+        if (T > current_seconds) {
+            min_seconds = min(min_seconds, T - current_seconds);
+        } else {
+            // Try next day
+            long long next_T = T + total_seconds;
+            if (next_T > current_seconds) {
+                min_seconds = min(min_seconds, next_T - current_seconds);
+            }
         }
     }
 
-    // Should not reach here based on problem constraints
+    cout << min_seconds << endl;
     return 0;
 }
