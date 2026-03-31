@@ -27,15 +27,16 @@ int main() {
     for (long long k = 0; k < max_k; k++) {
         long long T = k * (1 + a + a * b);
 
+        // Handle case where T wraps around multiple days
+        T = T % total_seconds;
+
         // We need T > current_seconds (or T in the next day)
         if (T > current_seconds) {
             min_seconds = min(min_seconds, T - current_seconds);
         } else {
             // Try next day
             long long next_T = T + total_seconds;
-            if (next_T > current_seconds) {
-                min_seconds = min(min_seconds, next_T - current_seconds);
-            }
+            min_seconds = min(min_seconds, next_T - current_seconds);
         }
     }
 
